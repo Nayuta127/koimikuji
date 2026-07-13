@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>恋みくじ + 今日の恋愛アクション提案アプリ</title>
+
+  <style>
+    :root {
+      --pink: #ff5f8f;
+      --dark-pink: #d73d6d;
+      --light-pink: #fff0f5;
+      --purple: #9b72e8;
+      --text: #4d3440;
+      --white: #ffffff;
+      --border: #ffd0df;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #fff1f6, #f5efff);
+      padding: 20px;
+    }
+
+    .container {
+      width: min(100%, 1000px);
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin: 10px 0 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: var(--dark-pink);
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+    }
+
+    header p {
+      margin: 0;
+      color: #805969;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(191, 85, 125, 0.16);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--dark-pink);
+      font-size: 1.25rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    select,
+    button {
+      width: 100%;
+      border-radius: 14px;
+      font-size: 1rem;
+      padding: 13px 15px;
+    }
+
+    select {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--white);
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      color: var(--white);
+      font-weight: bold;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    .sub-button {
+      margin-top: 10px;
+      background: var(--white);
+      color: var(--dark-pink);
+      border: 2px solid #ffc4d6;
+    }
+
+    .result {
+      display: none;
+      margin-top: 20px;
+      animation: appear 0.35s ease;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fortune {
+      text-align: center;
+      padding: 13px;
+      margin-bottom: 14px;
+      border-radius: 999px;
+      color: #892443;
+      font-size: 1.35rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #ffd4e1, #eadcff);
+    }
+
+    .message {
+      line-height: 1.8;
+      background: #fff7fa;
+      border-left: 6px solid var(--pink);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .info-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--white);
+      padding: 13px;
+    }
+
+    .info-box h3 {
+      margin: 0 0 7px;
+      color: var(--dark-pink);
+      font-size: 0.92rem;
+    }
+
+    .info-box p {
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .action-box {
+      margin-top: 14px;
+      padding: 16px;
+      border: 2px dashed #ffafc6;
+      border-radius: 18px;
+      background: #fff8fb;
+    }
+
+    .action-box h3 {
+      margin: 0 0 8px;
+      color: var(--dark-pink);
+    }
+
+    .action-box p {
+      margin: 0;
+      line-height: 1.7;
+    }
+
+    .check-area {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 14px;
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--white);
+    }
+
+    .check-area input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--pink);
+    }
+
+    .check-area label {
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .history-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      margin-bottom: 12px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+      line-height: 1.65;
+    }
+
+    .history-item strong {
+      color: var(--dark-pink);
+    }
+
+    .history-date {
+      display: block;
+      color: #8b6874;
+      font-size: 0.82rem;
+      margin-bottom: 5px;
+    }
+
+    .empty {
+      color: #8b6874;
+      text-align: center;
+      line-height: 1.7;
+      padding: 24px 10px;
+    }
+
+    .note {
+      margin: 16px 0 0;
+      font-size: 0.85rem;
+      color: #8b6874;
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 430px) {
+      body {
+        padding: 12px;
+      }
+
+      .card {
+        padding: 17px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>♡ 恋みくじ ♡</h1>
+      <p>今日の恋愛運と、小さな恋の一歩を見つけよう。</p>
+    </header>
+
+    <main class="layout">
+      <section class="card">
+        <h2>今日の恋みくじを引く</h2>
+
+        <label for="situation">今の恋愛の状況を選んでください</label>
+        <select id="situation">
+          <option value="気になる人がいる">気になる人がいる</option>
+          <option value="恋人がいる">恋人がいる</option>
+          <option value="片思い中">片思い中</option>
+          <option value="出会いがほしい">出会いがほしい</option>
+          <option value="自分磨きをしたい">自分磨きをしたい</option>
+        </select>
+
+        <button id="drawButton">恋みくじを引く</button>
+        <button id="clearButton" class="sub-button">履歴をすべて削除する</button>
+
+        <div id="result" class="result">
+          <div id="fortune" class="fortune"></div>
+
+          <div id="message" class="message"></div>
+
+          <div class="info-grid">
+            <div class="info-box">
+              <h3>ラッキーカラー</h3>
+              <p id="color"></p>
+            </div>
+
+            <div class="info-box">
+              <h3>ラッキーアイテム</h3>
+              <p id="item"></p>
+            </div>
+
+            <div class="info-box">
+              <h3>今日の恋愛タイプ</h3>
+              <p id="loveType"></p>
+            </div>
+
+            <div class="info-box">
+              <h3>選んだ状況</h3>
+              <p id="selectedSituation"></p>
+            </div>
+          </div>
+
+          <div class="action-box">
+            <h3>今日の恋愛アクション</h3>
+            <p id="action"></p>
+
+            <div class="check-area">
+              <input type="checkbox" id="doneCheck">
+              <label for="doneCheck">このアクションを達成した！</label>
+            </div>
+          </div>
+        </div>
+
+        <p class="note">※ 結果と履歴は、このブラウザ内に保存されます。</p>
+      </section>
+
+      <aside class="card">
+        <h2>恋みくじ履歴</h2>
+        <ul id="historyList" class="history-list"></ul>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "koimikujiHistory";
+
+    const fortunes = [
+      { name: "大吉", weight: 8 },
+      { name: "中吉", weight: 16 },
+      { name: "吉", weight: 22 },
+      { name: "小吉", weight: 22 },
+      { name: "末吉", weight: 20 },
+      { name: "凶", weight: 12 }
+    ];
+
+    const colors = [
+      "ピンク", "ラベンダー", "水色", "白",
+      "ミントグリーン", "コーラル", "クリームイエロー", "ベージュ"
+    ];
+
+    const items = [
+      "小さな鏡", "ハンカチ", "お気に入りのペン", "リップクリーム",
+      "ヘアブラシ", "イヤホン", "腕時計", "ミニポーチ",
+      "ノート", "キーホルダー"
+    ];
+
+    const loveTypes = [
+      "自然体タイプ",
+      "笑顔タイプ",
+      "聞き上手タイプ",
+      "やさしさ全開タイプ",
+      "積極タイプ",
+      "癒やしタイプ",
+      "素直タイプ",
+      "ときめき発見タイプ"
+    ];
+
+    const situationData = {
+      "気になる人がいる": {
+        messages: [
+          "今日は、あなたらしい笑顔が恋の追い風になりそうです。無理に目立とうとせず、自然な会話を大切にしてみましょう。",
+          "少しの勇気が、相手との距離を近づける日です。短いあいさつでも、立派な一歩になります。",
+          "相手の話をよく聞くことで、新しい魅力を見つけられそうです。焦らず、やさしい雰囲気を意識すると良いでしょう。"
+        ],
+        actions: [
+          "相手に笑顔であいさつしてみる。",
+          "相手の良いところを1つ見つける。",
+          "無理のないタイミングで、一言だけ話しかけてみる。",
+          "相手と目が合ったら、やさしく笑ってみる。"
+        ]
+      },
+
+      "恋人がいる": {
+        messages: [
+          "今日は感謝の気持ちを伝えると、ふたりの空気がもっとあたたかくなりそうです。",
+          "小さな気づかいが恋愛運アップのカギです。思いやりのある一言を大切にしてみましょう。",
+          "特別なことをしなくても大丈夫です。いつもより少し丁寧に接するだけで、関係が深まりそうです。"
+        ],
+        actions: [
+          "「ありがとう」をいつもより丁寧に伝える。",
+          "相手を気づかうメッセージを1つ送る。",
+          "今日あったうれしい出来事を共有してみる。",
+          "相手の好きな話題を出してみる。"
+        ]
+      },
+
+      "片思い中": {
+        messages: [
+          "片思い中の今日は、自分の魅力を信じることが大切です。焦らず少しずつ進みましょう。",
+          "すぐに結果を求めず、自然に近づく気持ちが良い流れを作ります。",
+          "今日は小さな接点が宝物になる日です。あいさつや短い会話でも前進です。"
+        ],
+        actions: [
+          "自分の好きなところを1つ思い出す。",
+          "あいさつだけでも、しっかりしてみる。",
+          "相手に話しかけるきっかけを1つ考えておく。",
+          "背すじを伸ばして、自信のある姿勢を意識する。"
+        ]
+      },
+
+      "出会いがほしい": {
+        messages: [
+          "新しい出会いは、意外と身近な場所にあるかもしれません。笑顔と前向きさがチャンスを引き寄せます。",
+          "今日は少しだけ行動範囲を広げると良い日です。新しい会話が恋愛運を動かすかもしれません。",
+          "まずは自分自身を楽しませることが大切です。楽しそうな雰囲気は、魅力として周りに伝わります。"
+        ],
+        actions: [
+          "今日は自分から誰かに話しかけてみる。",
+          "いつもと少し違う服装や髪型にしてみる。",
+          "笑顔で人に接することを意識する。",
+          "新しい話題や場所に興味を向けてみる。"
+        ]
+      },
+
+      "自分磨きをしたい": {
+        messages: [
+          "恋愛運は、自分を大切にする気持ちと一緒に高まります。今日は自分のための時間を作ってみましょう。",
+          "今のあなたの魅力は成長中です。焦らず、自分らしさを磨くことが未来の恋につながります。",
+          "内面も外見も少し整えるのにぴったりな日です。小さな積み重ねが自信になります。"
+        ],
+        actions: [
+          "鏡の前で笑顔の練習をしてみる。",
+          "身だしなみを、いつもより少し丁寧に整える。",
+          "自分の長所を3つ考えてみる。",
+          "好きなことや勉強に5分だけ集中してみる。"
+        ]
+      }
+    };
+
+    const situationSelect = document.getElementById("situation");
+    const drawButton = document.getElementById("drawButton");
+    const clearButton = document.getElementById("clearButton");
+    const result = document.getElementById("result");
+    const doneCheck = document.getElementById("doneCheck");
+    const historyList = document.getElementById("historyList");
+
+    let currentResultId = null;
+
+    function pickRandom(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function pickWeightedFortune() {
+      const totalWeight = fortunes.reduce((total, fortune) => total + fortune.weight, 0);
+      let randomNumber = Math.random() * totalWeight;
+
+      for (const fortune of fortunes) {
+        randomNumber -= fortune.weight;
+
+        if (randomNumber <= 0) {
+          return fortune.name;
+        }
+      }
+
+      return "吉";
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(history) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    }
+
+    function getDateText() {
+      return new Date().toLocaleString("ja-JP");
+    }
+
+    function displayResult(data) {
+      document.getElementById("fortune").textContent = "今日の恋愛運： " + data.fortune;
+      document.getElementById("message").textContent = data.message;
+      document.getElementById("color").textContent = data.color;
+      document.getElementById("item").textContent = data.item;
+      document.getElementById("loveType").textContent = data.loveType;
+      document.getElementById("selectedSituation").textContent = data.situation;
+      document.getElementById("action").textContent = data.action;
+
+      doneCheck.checked = data.done;
+      currentResultId = data.id;
+      result.classList.add("show");
+    }
+
+    function drawOmikuji() {
+      const situation = situationSelect.value;
+      const data = situationData[situation];
+
+      const newResult = {
+        id: Date.now(),
+        date: getDateText(),
+        situation: situation,
+        fortune: pickWeightedFortune(),
+        message: pickRandom(data.messages),
+        color: pickRandom(colors),
+        item: pickRandom(items),
+        loveType: pickRandom(loveTypes),
+        action: pickRandom(data.actions),
+        done: false
+      };
+
+      const history = loadHistory();
+      history.push(newResult);
+      saveHistory(history);
+
+      displayResult(newResult);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = loadHistory();
+
+      if (history.length === 0) {
+        historyList.innerHTML = `
+          <li class="empty">
+            まだ履歴はありません。<br>
+            恋みくじを引いてみよう！
+          </li>
+        `;
+        return;
+      }
+
+      historyList.innerHTML = "";
+
+      [...history].reverse().forEach((item) => {
+        const listItem = document.createElement("li");
+        listItem.className = "history-item";
+
+        listItem.innerHTML = `
+          <strong>${item.fortune} ／ ${item.situation}</strong>
+          <span class="history-date">${item.date}</span>
+          <div>恋愛タイプ：${item.loveType}</div>
+          <div>ラッキーカラー：${item.color}</div>
+          <div>アクション：${item.action}</div>
+          <div>達成状況：${item.done ? "達成済み ✓" : "まだ挑戦中"}</div>
+        `;
+
+        historyList.appendChild(listItem);
+      });
+    }
+
+    function updateDoneStatus() {
+      if (currentResultId === null) {
+        return;
+      }
+
+      const history = loadHistory();
+      const target = history.find((item) => item.id === currentResultId);
+
+      if (target) {
+        target.done = doneCheck.checked;
+        saveHistory(history);
+        renderHistory();
+      }
+    }
+
+    function clearHistory() {
+      const answer = confirm("恋みくじの履歴をすべて削除しますか？");
+
+      if (answer) {
+        localStorage.removeItem(STORAGE_KEY);
+        result.classList.remove("show");
+        currentResultId = null;
+        renderHistory();
+      }
+    }
+
+    drawButton.addEventListener("click", drawOmikuji);
+    doneCheck.addEventListener("change", updateDoneStatus);
+    clearButton.addEventListener("click", clearHistory);
+
+    renderHistory();
+  </script>
+</body>
+</html>
